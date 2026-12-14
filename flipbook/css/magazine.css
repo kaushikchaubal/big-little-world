@@ -635,6 +635,7 @@ body{
 .magazine .page:not(.p1) > img{
 	position:absolute;
 	top:2.5%;
+	left:2.5%;   /* single-page (phone) layout: pages have no odd/even class, so centre the image */
 	width:95% !important;
 	height:95% !important;
 }
