@@ -225,12 +225,25 @@ document.body.classList.add('intro-active');
   // Poses for the top book only: resting on the stack, lifted clear of it, and held up flat in front of the viewer.
   // The stack's tilt is cancelled with inverse rotations; the book is then moved so that, after perspective, it lands
   // in the middle of the window, brought toward the camera and scaled up.
+  // Where the flipbook's own cover sits on screen (its size depends on the device: on a phone it is fitted to the narrow
+  // width). The zoomed intro cover lands exactly there, so there is no size jump when handing over to the reader.
+  // It can only be measured while the flipbook is on page 1 (on the last page the layout is shifted), so the measurement
+  // is cached per window size and reused when closing the book; if the window changed meanwhile, estimate it.
+  var cover=null;
+  function coverTarget(W,H){
+    if(cover&&cover.vw===W&&cover.vh===H) return cover;
+    var p1=document.querySelector('.magazine .p1'), view=[];
+    try{ view=$('.magazine').turn('view')||[]; }catch(e){}
+    if(p1&&$.inArray(1,view)>-1){
+      var pr=p1.getBoundingClientRect();
+      if(pr.width>20&&pr.height>20){ cover={vw:W,vh:H,tH:pr.height,cx:pr.left+pr.width/2,cy:pr.top+pr.height/2}; return cover; }
+    }
+    var th=Math.min(H,(W-36)/0.7068);                                   // estimate: fitted by height, or by width on narrow screens
+    return {tH:th,cx:W/2,cy:H/2};
+  }
   function poses(){
     var H=window.innerHeight, W=window.innerWidth, u=book.offsetHeight/42;
-    // Land exactly where the flipbook's own cover will appear (its size depends on the device: on a phone it is
-    // fitted to the narrow width), so there is no size jump when the intro hands over to the reader.
-    var tH=H*0.92, cx=W/2, cy=H/2, p1=document.querySelector('.magazine .p1');
-    if(p1){ var pr=p1.getBoundingClientRect(); if(pr.width>20&&pr.height>20){ tH=pr.height; cx=pr.left+pr.width/2; cy=pr.top+pr.height/2; } }
+    var c=coverTarget(W,H), tH=c.tH, cx=c.cx, cy=c.cy;
     var zc=H*0.35, f=1500/(1500-zc), sc=tH/(book.offsetHeight*f);
     var sr=scene.getBoundingClientRect(), ar=anchor.getBoundingClientRect();
     var O={x:sr.left+sr.width*0.5, y:sr.top+sr.height*0.4};        // perspective origin
