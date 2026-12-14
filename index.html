@@ -227,11 +227,15 @@ document.body.classList.add('intro-active');
   // in the middle of the window, brought toward the camera and scaled up.
   function poses(){
     var H=window.innerHeight, W=window.innerWidth, u=book.offsetHeight/42;
-    var zc=H*0.35, f=1500/(1500-zc), sc=(H*0.92)/(book.offsetHeight*f);
+    // Land exactly where the flipbook's own cover will appear (its size depends on the device: on a phone it is
+    // fitted to the narrow width), so there is no size jump when the intro hands over to the reader.
+    var tH=H*0.92, cx=W/2, cy=H/2, p1=document.querySelector('.magazine .p1');
+    if(p1){ var pr=p1.getBoundingClientRect(); if(pr.width>20&&pr.height>20){ tH=pr.height; cx=pr.left+pr.width/2; cy=pr.top+pr.height/2; } }
+    var zc=H*0.35, f=1500/(1500-zc), sc=tH/(book.offsetHeight*f);
     var sr=scene.getBoundingClientRect(), ar=anchor.getBoundingClientRect();
     var O={x:sr.left+sr.width*0.5, y:sr.top+sr.height*0.4};        // perspective origin
     var S0={x:ar.left+ar.width/2, y:ar.top+ar.height/2};            // where the stack's centre appears on screen
-    var tx=O.x+(W/2-O.x)/f-S0.x, ty=O.y+(H/2-O.y)/f-S0.y;
+    var tx=O.x+(cx-O.x)/f-S0.x, ty=O.y+(cy-O.y)/f-S0.y;
     return {rest:pose(zTop*u,0,0,0,0,0,1), lift:pose((zTop+12)*u,0,0,0,0,0,1),
             held:pose(0,-TILT_Z,-TILT_X,tx*K,ty*K,zc*K,sc*K)};
   }
