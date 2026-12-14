@@ -114,10 +114,10 @@ body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
 #intro.fade{opacity:0;pointer-events:none;}
 #intro .stack{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;
   transform:translateY(7vh) rotateX(54deg) rotateZ(-26deg);
-  transition:transform 1.5s cubic-bezier(.6,.05,.25,1);will-change:transform;}
+  }
 #intro .shadow{position:absolute;background:rgba(0,0,0,.6);filter:blur(1.8vh);}
 #intro .bk{position:absolute;width:var(--bw);height:var(--bh);transform-style:preserve-3d;}
-#intro .bk.top{--lift:0px;transform:translateZ(calc(var(--z) + var(--lift))) rotateZ(var(--r));transition:transform .4s ease;}
+#intro .bk.top{--lift:0px;transform:translateZ(calc(var(--z) + var(--lift))) rotateZ(var(--r)) rotateX(0deg) translateY(0vh) translateZ(0px) scale(1);transition:transform .4s ease;}
 #intro:not(.opening):hover .bk.top{--lift:1.4vh;}
 #intro .bk:not(.top){transform:translateZ(var(--z)) rotateZ(var(--r));}
 #intro .face{position:absolute;backface-visibility:hidden;}
@@ -242,16 +242,28 @@ document.body.classList.add('intro-active');
       book.insertBefore(sh,e);
     }
   });
-  // the stack is shrunk-to-fit around the top book; perspective makes its (raised) cover look bigger, so compensate
-  function zoomedTransform(){
-    var f=1500/(1500-zFront*window.innerHeight/100);
-    return 'translateY(0) rotateX(0deg) rotateZ(0deg) scale('+((window.innerHeight*0.92)/(book.offsetHeight*f))+')';
+  var topEl=book.querySelector('.bk.top'), zTop=zFront-topT/2, anim=null;
+  function pose(zvh,rz,rx,ty,zpx,sc){
+    return 'translateZ('+zvh+'vh) rotateZ('+rz+'deg) rotateX('+rx+'deg) translateY('+ty+'vh) translateZ('+zpx+'px) scale('+sc+')';
+  }
+  // Poses for the top book only: resting on the stack, lifted clear of it, and held up flat in front of the viewer
+  // (the stack's tilt is cancelled with inverse rotations, then the book is brought toward the camera and scaled up).
+  function poses(){
+    var H=window.innerHeight, zc=H*0.35, f=1500/(1500-zc), sc=(H*0.92)/(book.offsetHeight*f);
+    return {rest:pose(zTop,0,0,0,0,1), lift:pose(zTop+12,0,0,0,0,1), held:pose(0,26,-54,-7,zc,sc)};
+  }
+  function play(frames,done){
+    if(anim) anim.cancel();
+    anim=topEl.animate(frames,{duration:1500,easing:'ease-in-out',fill:'forwards'});
+    var mine=anim;
+    setTimeout(function(){ done(); mine.cancel(); if(anim===mine) anim=null; },1520);   // timer, not onfinish: keeps the state machine deterministic
   }
   function openBook(){
     if(opened||busy) return; busy=true; opened=true;
     intro.classList.add('opening');
-    book.classList.add('zoom');
-    book.style.transform=zoomedTransform();
+    var P=poses();
+    // lift the top book straight up off the stack first, then swing it up to face the viewer
+    play([{transform:P.rest,offset:0},{transform:P.lift,offset:.3},{transform:P.held,offset:1}],function(){topEl.style.transform=P.held;});
     setTimeout(function(){
       document.body.classList.remove('intro-active');
       intro.classList.add('fade');
@@ -261,24 +273,18 @@ document.body.classList.add('intro-active');
   function closeBook(){
     if(!opened||busy) return; busy=true; opened=false;
     btn.classList.remove('show');
-    // start from the zoomed-in cover, then crossfade the flipbook out and the intro book in
-    book.style.transition='none';
-    book.classList.add('zoom');
-    book.style.transform=zoomedTransform();
-    void book.offsetWidth;
-    book.style.transition='';
+    var P=poses();
+    topEl.style.transform=P.held;                      // start with the book held up in front of the camera
     intro.style.visibility='visible';
     intro.classList.remove('fade');
-    document.body.classList.add('intro-active');
+    document.body.classList.add('intro-active');       // flipbook fades out, intro fades in
     setTimeout(function(){
-      // flipbook is hidden now: put it back on the cover, then lower the book onto the table
-      try{ $('.magazine').turn('page',1); }catch(e){}
-      book.style.transform='';
-      book.classList.remove('zoom');
-      setTimeout(function(){
+      try{ $('.magazine').turn('page',1); }catch(e){}  // flipbook is hidden now: back to the cover
+      play([{transform:P.held,offset:0},{transform:P.lift,offset:.7},{transform:P.rest,offset:1}],function(){
+        topEl.style.transform='';                      // back to the CSS resting pose (hover lift works again)
         intro.classList.remove('opening');
         busy=false;
-      },1500);
+      });
     },800);
   }
   intro.addEventListener('click',openBook);
