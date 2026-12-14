@@ -105,7 +105,28 @@ width: 100%;
 
 
 
+/* ---- Intro: closed book on the table ---- */
+body.intro-active #canvas{opacity:0;pointer-events:none;}
+#canvas{transition:opacity .7s ease;}
+#intro{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:opacity .6s ease;}
+#intro.fade{opacity:0;pointer-events:none;}
+#intro .book{position:relative;height:38vh;aspect-ratio:1488/2105;transform:rotate(-5deg);
+  transition:transform 1.4s cubic-bezier(.6,.05,.25,1);will-change:transform;}
+#intro:hover .book:not(.zoom){transform:rotate(-4deg) translateY(-6px);}
+#intro .book .shadow{position:absolute;inset:0;transform:translate(14px,18px);background:rgba(0,0,0,.55);filter:blur(16px);border-radius:4px;}
+#intro .book .pages{position:absolute;top:3px;bottom:-5px;left:4px;right:-7px;border-radius:2px 5px 5px 2px;
+  background:repeating-linear-gradient(90deg,#f6f1e6 0,#f6f1e6 1px,#ddd4c0 2px);box-shadow:inset -2px 0 3px rgba(0,0,0,.2);}
+#intro .book .cover{position:absolute;inset:0;background:url('data/1.jpg') center/cover;border-radius:2px 5px 5px 2px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.25);}
+#intro .book .cover::after{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,0) 4%,rgba(255,255,255,.18) 5.5%,rgba(0,0,0,.08) 8%,rgba(0,0,0,0) 12%),
+             linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,0) 40%);}
+#intro .hint{position:absolute;bottom:7vh;left:0;right:0;text-align:center;color:#fff;font:700 18px 'Open Sans',sans-serif;
+  text-shadow:0 2px 6px rgba(0,0,0,.7);letter-spacing:.04em;transition:opacity .4s;}
+#intro.opening .hint{opacity:0;}
 </style>
+
 
     
 
@@ -115,6 +136,32 @@ width: 100%;
 
 
 <div class="logo-backs"></div>
+
+<div id="intro" role="button" tabindex="0" aria-label="Open the book">
+  <div class="book"><div class="shadow"></div><div class="pages"></div><div class="cover"></div></div>
+  <div class="hint">Click the book to open</div>
+</div>
+<script>
+document.body.classList.add('intro-active');
+(function(){
+  var intro=document.getElementById('intro'), book=intro.querySelector('.book'), opened=false;
+  function open(){
+    if(opened) return; opened=true;
+    intro.classList.add('opening');
+    var scale=(window.innerHeight*0.92)/book.offsetHeight;
+    book.classList.add('zoom');
+    book.style.transform='rotate(0deg) scale('+scale+')';
+    setTimeout(function(){
+      document.body.classList.remove('intro-active');
+      intro.classList.add('fade');
+      setTimeout(function(){intro.parentNode.removeChild(intro);},700);
+    },1250);
+  }
+  intro.addEventListener('click',open);
+  intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  intro.focus();
+})();
+</script>
 
 <audio id="audio" src="flipbook/pics/page-flip.mp3"></audio>
 
