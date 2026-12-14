@@ -108,17 +108,19 @@ width: 100%;
 /* ---- Intro: a stack of hardcover books lying on the desk, seen from above at an angle ---- */
 body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
 #canvas{transition:filter .7s ease;}  /* filter, not opacity: the flipbook script animates opacity itself */
-#intro{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;cursor:pointer;
-  perspective:1500px;perspective-origin:50% 40%;transition:opacity .6s ease;
-  --h:42vh;--w:calc(var(--h)*0.7068);}
+#intro{position:fixed;inset:0;z-index:5000;cursor:pointer;transition:opacity .6s ease;}
+#intro .sc{position:absolute;left:50%;top:50%;width:var(--S);height:calc(var(--S) * 756 / 1344);transform:translate(-50%,-50%);
+  perspective:1500px;perspective-origin:50% 40%;
+  --h:calc(var(--S) * 0.32);--u:calc(var(--h) / 42);--w:calc(var(--h) * 0.7068);}
+#intro .anchor{position:absolute;left:50%;top:50%;width:0;height:0;}
 #intro.fade{opacity:0;pointer-events:none;}
-#intro .stack{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;
-  transform:translateY(7vh) rotateX(54deg) rotateZ(-26deg);
+#intro .stack{position:absolute;left:calc(50% - var(--w) / 2);top:calc(61.5% - var(--h) / 2);width:var(--w);height:var(--h);transform-style:preserve-3d;
+  transform:scale3d(.25,.25,.25) rotateX(52deg) rotateZ(-20deg);   /* built 4x larger and shrunk, so it stays sharp when zoomed */
   }
-#intro .shadow{position:absolute;background:rgba(0,0,0,.6);filter:blur(1.8vh);}
+#intro .shadow{position:absolute;background:rgba(0,0,0,.6);filter:blur(calc(var(--u)*1.8));}
 #intro .bk{position:absolute;width:var(--bw);height:var(--bh);transform-style:preserve-3d;}
-#intro .bk.top{--lift:0px;transform:translateZ(calc(var(--z) + var(--lift))) rotateZ(var(--r)) rotateX(0deg) translateY(0vh) translateZ(0px) scale(1);transition:transform .4s ease;}
-#intro:not(.opening):hover .bk.top{--lift:1.4vh;}
+#intro .bk.top{--lift:0px;transform:translateZ(calc(var(--z) + var(--lift))) rotateZ(var(--r)) rotateX(0deg) translateX(0px) translateY(0px) translateZ(0px) scale(1);transition:transform .4s ease;}
+#intro:not(.opening):hover .bk.top{--lift:calc(var(--u)*1.4);}
 #intro .bk:not(.top){transform:translateZ(var(--z)) rotateZ(var(--r));}
 #intro .face{position:absolute;backface-visibility:hidden;}
 #intro .front{inset:0;transform:translateZ(calc(var(--bt) / 2));border-radius:0 4px 4px 0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
@@ -126,15 +128,15 @@ body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
 #intro .front::after{content:'';position:absolute;inset:0;border-radius:inherit;
   background:linear-gradient(90deg,rgba(0,0,0,.42) 0,rgba(0,0,0,0) 3.5%,rgba(255,255,255,.2) 5%,rgba(0,0,0,.1) 7.5%,rgba(0,0,0,0) 12%),
              linear-gradient(120deg,rgba(255,255,255,.28),rgba(255,255,255,0) 45%,rgba(0,0,0,.12));}
-#intro .front .ttl{position:absolute;left:0;right:0;top:9%;text-align:center;font:800 2.6vh/1.1 'Open Sans',sans-serif;
-  color:var(--ink);text-shadow:0 .2vh 0 rgba(0,0,0,.18);letter-spacing:.02em;}
+#intro .front .ttl{position:absolute;left:0;right:0;top:9%;text-align:center;font:800 calc(var(--u)*2.6)/1.1 'Open Sans',sans-serif;
+  color:var(--ink);text-shadow:0 calc(var(--u)*.2) 0 rgba(0,0,0,.18);letter-spacing:.02em;}
 #intro .front .emb{position:absolute;left:50%;top:56%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-  background:var(--emb);box-shadow:inset 0 0 0 .5vh rgba(255,255,255,.5);}
+  background:var(--emb);box-shadow:inset 0 0 0 calc(var(--u)*.5) rgba(255,255,255,.5);}
 #intro .back{inset:0;transform:rotateY(180deg) translateZ(calc(var(--bt) / 2));background:var(--edge);}
 #intro .left{top:0;width:var(--bt);height:var(--bh);left:calc(var(--bt) / -2);transform:rotateY(-90deg);
   background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.08) 50%,rgba(0,0,0,.25)),var(--edge);
   display:flex;align-items:center;justify-content:center;}
-#intro .left span{writing-mode:vertical-rl;font:800 1.5vh/1 'Open Sans',sans-serif;color:var(--ink);letter-spacing:.08em;white-space:nowrap;}
+#intro .left span{writing-mode:vertical-rl;font:800 calc(var(--u)*1.5)/1 'Open Sans',sans-serif;color:var(--ink);letter-spacing:.08em;white-space:nowrap;}
 #intro .right,#intro .top,#intro .bottom{background:repeating-linear-gradient(0deg,#f7f2e7 0,#f7f2e7 1px,#d9cfba 2px);box-shadow:inset 0 0 6px rgba(0,0,0,.3);}
 #intro .right{top:0;width:var(--bt);height:var(--bh);left:calc(var(--bw) - var(--bt) / 2);transform:rotateY(90deg);}
 #intro .top.face{left:0;width:var(--bw);height:var(--bt);top:calc(var(--bt) / -2);transform:rotateX(90deg);
@@ -144,29 +146,11 @@ body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
 #intro .hint{position:absolute;bottom:6vh;left:0;right:0;text-align:center;color:#fff;font:700 18px 'Open Sans',sans-serif;
   text-shadow:0 2px 6px rgba(0,0,0,.8);letter-spacing:.04em;transition:opacity .4s;}
 #intro.opening .hint{opacity:0;}
-/* ---- Study room scene (top-down): floor, desk, soft daylight and a few natural objects ---- */
-#room{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
-  background:
-    radial-gradient(ellipse at 50% 50%,rgba(255,240,210,.35),rgba(255,240,210,0) 65%),
-    repeating-linear-gradient(90deg,rgba(90,60,30,.09) 0 2px,rgba(0,0,0,0) 2px 170px),
-    repeating-linear-gradient(90deg,#dcc8a6 0 170px,#d4bf9c 170px 340px,#e0cdac 340px 510px);}
-#room .rug{position:absolute;inset:3vh 4vw;border-radius:2.6vmin;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 5px,rgba(0,0,0,0) 5px 10px),#a8b697;box-shadow:0 1vh 3vh rgba(60,40,20,.3),inset 0 0 0 1.2vmin #c9a98a,inset 0 0 0 1.6vmin #a8b697,inset 0 0 0 1.9vmin #e6d9bf;}
-#room .desk{position:absolute;inset:9vh 10vw;border-radius:18px;background:#6b4423 url('flipbook/pics/wood.jpg') center/cover;
-  box-shadow:0 2.4vh 5vh rgba(60,35,15,.45),0 0 0 3px rgba(255,235,200,.14),inset 0 0 9vh rgba(0,0,0,.28);}
-#room .window{position:absolute;left:-6vw;top:-8vh;width:62vw;height:70vh;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1.6vmin;
-  transform:rotate(-7deg) skewX(-16deg);mix-blend-mode:soft-light;filter:blur(.4vmin);}
-#room .window i{background:linear-gradient(135deg,rgba(255,250,228,.55),rgba(255,250,228,.18));}
-#room .glow{position:absolute;left:8vw;top:23vh;width:30vmin;height:30vmin;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,214,120,.55),rgba(255,214,120,0) 68%);mix-blend-mode:screen;}
-#room svg{position:absolute;overflow:visible;filter:drop-shadow(.6vmin 1vmin 1.2vmin rgba(30,15,5,.45));}
-#room .plant{left:1.5vw;bottom:1vh;width:25vmin;height:25vmin;}
-#room .mug{right:14vw;top:13vh;width:11vmin;height:11vmin;}
-#room .cup{left:14vw;top:13vh;width:10vmin;height:10vmin;}
-#room .lamp{left:13vw;top:29vh;width:18vmin;height:18vmin;}
-#room .glasses{right:12vw;top:36vh;width:14vmin;height:8.4vmin;transform:rotate(14deg);}
-#room .books{left:12vw;bottom:25vh;width:17vmin;height:17vmin;}
-#room .notebook{right:12vw;bottom:11vh;width:21vmin;height:21vmin;}
-.zoom-icon{display:none !important;}
+/* ---- Room photo background. The scene box is "cover"-fitted to the window (16:9), so anything positioned
+   in percentages inside it (the book stack) stays glued to the same spot on the table at any window size. ---- */
+:root{--S:max(100vw,calc(100vh * 1344 / 756));}
+#room{position:fixed;left:50%;top:50%;width:var(--S);height:calc(var(--S) * 756 / 1344);transform:translate(-50%,-50%);
+  z-index:-1;pointer-events:none;background:#c9a97a url('flipbook/pics/room.jpg') center/100% 100% no-repeat;}
 #closeBook{position:fixed;left:50%;bottom:3.5vh;transform:translateX(-50%) translateY(10px);z-index:4500;opacity:0;pointer-events:none;
   padding:11px 26px;border:0;border-radius:999px;background:rgba(255,250,238,.95);color:#3d5a4a;font:700 16px 'Open Sans',sans-serif;
   letter-spacing:.03em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .5s,transform .5s;}
@@ -182,23 +166,11 @@ body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
  
 
 
-<div id="room" aria-hidden="true">
-  <div class="rug"></div>
-  <div class="desk"></div>
-  <div class="window"><i></i><i></i><i></i><i></i></div>
-  <div class="glow"></div>
-  <svg class="plant" viewBox="0 0 200 200"><circle cx="100" cy="100" r="58" fill="#b8582f"/><circle cx="100" cy="100" r="50" fill="#9c4725"/><circle cx="100" cy="100" r="42" fill="#43301f"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#5f9a5a" transform="rotate(0 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(0 100 100)"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#4e8a52" transform="rotate(40 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(40 100 100)"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#6aa763" transform="rotate(80 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(80 100 100)"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#468049" transform="rotate(120 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(120 100 100)"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#5a9657" transform="rotate(160 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(160 100 100)"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#4b8650" transform="rotate(200 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(200 100 100)"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#69a562" transform="rotate(240 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(240 100 100)"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#528d54" transform="rotate(280 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(280 100 100)"/><ellipse cx="100" cy="46" rx="15" ry="42" fill="#5d9a5b" transform="rotate(320 100 100)"/><path d="M100 20 V70" stroke="rgba(255,255,255,.25)" stroke-width="2" transform="rotate(320 100 100)"/><circle cx="100" cy="100" r="7" fill="#3f7a45"/></svg>
-  <svg class="mug" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#efe9de"/><circle cx="60" cy="60" r="38" fill="#f8f4ec"/><path d="M96 46 a20 20 0 0 1 0 28" fill="none" stroke="#f8f4ec" stroke-width="9" stroke-linecap="round"/><circle cx="58" cy="60" r="31" fill="#5a3a24"/><ellipse cx="50" cy="52" rx="11" ry="6" fill="rgba(255,255,255,.2)" transform="rotate(-30 50 52)"/></svg>
-  <svg class="cup" viewBox="0 0 200 200"><circle cx="100" cy="100" r="70" fill="#7a9a84"/><circle cx="100" cy="100" r="60" fill="#2f4137"/><g transform="rotate(-60 100 100)"><rect x="97" y="38" width="6" height="30" rx="3" fill="#e8b93a"/><rect x="97" y="38" width="6" height="7" rx="3" fill="#e9b9a0"/></g><g transform="rotate(-20 100 100)"><rect x="97" y="38" width="6" height="30" rx="3" fill="#c8553d"/><rect x="97" y="38" width="6" height="7" rx="3" fill="#e9b9a0"/></g><g transform="rotate(25 100 100)"><rect x="97" y="38" width="6" height="30" rx="3" fill="#4c7ab0"/><rect x="97" y="38" width="6" height="7" rx="3" fill="#e9b9a0"/></g><g transform="rotate(70 100 100)"><rect x="97" y="38" width="6" height="30" rx="3" fill="#e8b93a"/><rect x="97" y="38" width="6" height="7" rx="3" fill="#e9b9a0"/></g><g transform="rotate(115 100 100)"><rect x="97" y="38" width="6" height="30" rx="3" fill="#6a9a68"/><rect x="97" y="38" width="6" height="7" rx="3" fill="#e9b9a0"/></g><g transform="rotate(160 100 100)"><rect x="97" y="38" width="6" height="30" rx="3" fill="#c8553d"/><rect x="97" y="38" width="6" height="7" rx="3" fill="#e9b9a0"/></g><g transform="rotate(205 100 100)"><rect x="97" y="38" width="6" height="30" rx="3" fill="#4c7ab0"/><rect x="97" y="38" width="6" height="7" rx="3" fill="#e9b9a0"/></g><g transform="rotate(250 100 100)"><rect x="97" y="38" width="6" height="30" rx="3" fill="#e8b93a"/><rect x="97" y="38" width="6" height="7" rx="3" fill="#e9b9a0"/></g><circle cx="100" cy="100" r="14" fill="#2f4137"/></svg>
-  <svg class="lamp" viewBox="0 0 200 200"><path d="M160 152 L96 96 L56 56" fill="none" stroke="#3a3a3a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="165" cy="156" r="24" fill="#2d2d2d"/><circle cx="165" cy="156" r="14" fill="#444"/><circle cx="96" cy="96" r="6" fill="#555"/><circle cx="46" cy="46" r="40" fill="#c9962f"/><circle cx="46" cy="46" r="30" fill="#e8b94a"/><circle cx="46" cy="46" r="17" fill="#fff0b8"/></svg>
-  <svg class="glasses" viewBox="0 0 200 120"><circle cx="55" cy="62" r="34" fill="rgba(190,220,240,.3)" stroke="#2b2b2b" stroke-width="6"/><circle cx="145" cy="62" r="34" fill="rgba(190,220,240,.3)" stroke="#2b2b2b" stroke-width="6"/><path d="M89 56 Q100 46 111 56" fill="none" stroke="#2b2b2b" stroke-width="6"/><path d="M21 56 L2 44 M179 56 L198 44" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/><path d="M38 48 q8 -8 18 -6" stroke="rgba(255,255,255,.7)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-  <svg class="books" viewBox="0 0 200 200"><g transform="rotate(-8 100 100)"><rect x="40" y="46" width="108" height="132" rx="4" fill="#b5533c"/><rect x="40" y="46" width="12" height="132" fill="#8f3f2c"/><rect x="144" y="50" width="6" height="124" fill="#f2ead8"/></g><g transform="rotate(6 100 100)"><rect x="34" y="40" width="108" height="132" rx="4" fill="#3f6b8a"/><rect x="34" y="40" width="12" height="132" fill="#2f5470"/><rect x="138" y="44" width="6" height="124" fill="#f2ead8"/><rect x="64" y="66" width="56" height="26" rx="3" fill="#e9dfc9" opacity=".85"/></g><g transform="rotate(-3 100 100)"><rect x="46" y="30" width="108" height="132" rx="4" fill="#e0c46c"/><rect x="46" y="30" width="12" height="132" fill="#bf9f45"/><rect x="150" y="34" width="6" height="124" fill="#f2ead8"/><circle cx="104" cy="96" r="22" fill="#f4e9b8"/></g></svg>
-  <svg class="notebook" viewBox="0 0 200 200"><g transform="rotate(-14 100 100)"><rect x="38" y="22" width="112" height="152" rx="7" fill="#a9bfa6"/><rect x="38" y="22" width="12" height="152" rx="5" fill="#8aa588"/><rect x="128" y="22" width="7" height="152" fill="#c98a62"/><rect x="62" y="48" width="56" height="30" rx="3" fill="#efe6d2"/><path d="M68 58h44M68 66h30" stroke="#a89c85" stroke-width="2.5"/></g><g transform="rotate(32 100 100)"><rect x="20" y="96" width="150" height="9" rx="2" fill="#e8b93a"/><path d="M170 96 l16 4.5 -16 4.5z" fill="#e6c9a0"/><path d="M182 99 l4 1.5 -4 1.5z" fill="#333"/></g></svg>
-</div>
+<div id="room" aria-hidden="true"></div>
 <div class="logo-backs"></div>
 
 <div id="intro" role="button" tabindex="0" aria-label="Open the book">
-  <div class="stack"></div>
+  <div class="sc"><div class="stack"><div class="anchor"></div></div></div>
   <div class="hint">Click the book to open</div>
 </div>
 <button id="closeBook" type="button">Close the book</button>
@@ -221,14 +193,16 @@ document.body.classList.add('intro-active');
     {name:'',w:1,h:1,t:3.2,r:0,dx:0,dy:0,top:true,edge:'#4f7461',ink:'#e8f5e8',spine:'Kiara and Bunny\u2019s Big Little World',
       cover:"url('data/1.jpg')"}
   ];
-  var z=0, prevT=0, vh=window.innerHeight/100, zFront=0, topT=0;
+  var K=4, TILT_X=52, TILT_Z=-20, scene=intro.querySelector('.sc'), anchor=intro.querySelector('.anchor');
+  function U(n){return 'calc(var(--u) * '+n+')';}   // 1 unit = 1/42 of the top book's height (scales with the room image)
+  var z=0, prevT=0, zFront=0, topT=0;
   BOOKS.forEach(function(c,i){
     z = i===0 ? 0 : z + prevT/2 + c.t/2;
     prevT=c.t;
     var e=document.createElement('div'); e.className='bk'+(c.top?' top':'');
-    e.style.cssText='--bw:calc(var(--w)*'+c.w+');--bh:calc(var(--h)*'+c.h+');--bt:'+c.t+'vh;--z:'+z+'vh;--r:'+c.r+'deg;'
+    e.style.cssText='--bw:calc(var(--w)*'+c.w+');--bh:calc(var(--h)*'+c.h+');--bt:'+U(c.t)+';--z:'+U(z)+';--r:'+c.r+'deg;'
       +'--edge:'+c.edge+';--ink:'+c.ink+';--cover:'+c.cover+';'+(c.emb?'--emb:'+c.emb+';':'')
-      +'left:calc((var(--w) - var(--bw))/2 + '+c.dx+'vh);top:calc((var(--h) - var(--bh))/2 + '+c.dy+'vh);';
+      +'left:calc((var(--w) - var(--bw))/2 + '+U(c.dx)+');top:calc((var(--h) - var(--bh))/2 + '+U(c.dy)+');';
     var front=c.top?'<div class="face front"></div>'
       :'<div class="face front"><div class="ttl">'+c.name+'</div><div class="emb"></div></div>';
     e.innerHTML='<div class="face back"></div><div class="face left"><span>'+(c.spine||c.name)+'</span></div>'
@@ -237,20 +211,27 @@ document.body.classList.add('intro-active');
     if(c.top){ zFront=z+c.t/2; topT=c.t; }
     if(i===0){
       var sh=document.createElement('div'); sh.className='shadow';
-      sh.style.cssText='left:calc((var(--w) - var(--bw))/2 + '+c.dx+'vh + 2.4vh);top:calc((var(--h) - var(--bh))/2 + '+c.dy+'vh + 2.4vh);'
-        +'width:calc(var(--w)*'+c.w+');height:calc(var(--h)*'+c.h+');transform:translateZ(-'+(c.t/2)+'vh) rotateZ('+c.r+'deg);';
+      sh.style.cssText='left:calc((var(--w) - var(--bw))/2 + '+U(c.dx)+' + '+U(2.4)+');top:calc((var(--h) - var(--bh))/2 + '+U(c.dy)+' + '+U(2.4)+');'
+        +'width:calc(var(--w)*'+c.w+');height:calc(var(--h)*'+c.h+');transform:translateZ('+U(-c.t/2)+') rotateZ('+c.r+'deg);';
       book.insertBefore(sh,e);
     }
   });
   var topEl=book.querySelector('.bk.top'), zTop=zFront-topT/2, anim=null;
-  function pose(zvh,rz,rx,ty,zpx,sc){
-    return 'translateZ('+zvh+'vh) rotateZ('+rz+'deg) rotateX('+rx+'deg) translateY('+ty+'vh) translateZ('+zpx+'px) scale('+sc+')';
+  function pose(zpx,rz,rx,tx,ty,zc,sc){
+    return 'translateZ('+zpx+'px) rotateZ('+rz+'deg) rotateX('+rx+'deg) translateX('+tx+'px) translateY('+ty+'px) translateZ('+zc+'px) scale('+sc+')';
   }
-  // Poses for the top book only: resting on the stack, lifted clear of it, and held up flat in front of the viewer
-  // (the stack's tilt is cancelled with inverse rotations, then the book is brought toward the camera and scaled up).
+  // Poses for the top book only: resting on the stack, lifted clear of it, and held up flat in front of the viewer.
+  // The stack's tilt is cancelled with inverse rotations; the book is then moved so that, after perspective, it lands
+  // in the middle of the window, brought toward the camera and scaled up.
   function poses(){
-    var H=window.innerHeight, zc=H*0.35, f=1500/(1500-zc), sc=(H*0.92)/(book.offsetHeight*f);
-    return {rest:pose(zTop,0,0,0,0,1), lift:pose(zTop+12,0,0,0,0,1), held:pose(0,26,-54,-7,zc,sc)};
+    var H=window.innerHeight, W=window.innerWidth, u=book.offsetHeight/42;
+    var zc=H*0.35, f=1500/(1500-zc), sc=(H*0.92)/(book.offsetHeight*f);
+    var sr=scene.getBoundingClientRect(), ar=anchor.getBoundingClientRect();
+    var O={x:sr.left+sr.width*0.5, y:sr.top+sr.height*0.4};        // perspective origin
+    var S0={x:ar.left+ar.width/2, y:ar.top+ar.height/2};            // where the stack's centre appears on screen
+    var tx=O.x+(W/2-O.x)/f-S0.x, ty=O.y+(H/2-O.y)/f-S0.y;
+    return {rest:pose(zTop*u,0,0,0,0,0,1), lift:pose((zTop+12)*u,0,0,0,0,0,1),
+            held:pose(0,-TILT_Z,-TILT_X,tx*K,ty*K,zc*K,sc*K)};
   }
   function play(frames,done){
     if(anim) anim.cancel();
