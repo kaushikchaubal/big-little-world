@@ -106,8 +106,8 @@ width: 100%;
 
 
 /* ---- Intro: closed hardcover lying on the table, seen from above at an angle ---- */
-body.intro-active #canvas{opacity:0;pointer-events:none;}
-#canvas{transition:opacity .7s ease;}
+body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
+#canvas{transition:filter .7s ease;}  /* filter, not opacity: the flipbook script animates opacity itself */
 #intro{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;cursor:pointer;
   perspective:1500px;perspective-origin:50% 40%;transition:opacity .6s ease;
   --h:44vh;--w:calc(var(--h)*0.7068);--t:3.6vh;--edge:#4f7461;}
@@ -159,6 +159,11 @@ body.intro-active #canvas{opacity:0;pointer-events:none;}
 #room .books{left:12vw;bottom:25vh;width:17vmin;height:17vmin;}
 #room .notebook{right:12vw;bottom:11vh;width:21vmin;height:21vmin;}
 .zoom-icon{display:none !important;}
+#closeBook{position:fixed;left:50%;bottom:3.5vh;transform:translateX(-50%) translateY(10px);z-index:4500;opacity:0;pointer-events:none;
+  padding:11px 26px;border:0;border-radius:999px;background:rgba(255,250,238,.95);color:#3d5a4a;font:700 16px 'Open Sans',sans-serif;
+  letter-spacing:.03em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .5s,transform .5s;}
+#closeBook.show{opacity:1;pointer-events:auto;transform:translateX(-50%);}
+#closeBook:hover{background:#fff;}
 </style>
 
 
@@ -188,24 +193,58 @@ body.intro-active #canvas{opacity:0;pointer-events:none;}
   <div class="book"><div class="shadow"></div><div class="face back"></div><div class="face left"></div><div class="face right"></div><div class="face top"></div><div class="face bottom"></div><div class="face front"></div></div>
   <div class="hint">Click the book to open</div>
 </div>
+<button id="closeBook" type="button">Close the book</button>
 <script>
 document.body.classList.add('intro-active');
 (function(){
-  var intro=document.getElementById('intro'), book=intro.querySelector('.book'), opened=false;
-  function open(){
-    if(opened) return; opened=true;
+  var intro=document.getElementById('intro'), book=intro.querySelector('.book'),
+      btn=document.getElementById('closeBook'), opened=false, busy=false, LAST=flipbookcfg.numPages;
+  function zoomedTransform(){
+    return 'translateY(0) rotateX(0deg) rotateZ(0deg) scale('+((window.innerHeight*0.92)/book.offsetHeight)+')';
+  }
+  function openBook(){
+    if(opened||busy) return; busy=true; opened=true;
     intro.classList.add('opening');
-    var scale=(window.innerHeight*0.92)/book.offsetHeight;
     book.classList.add('zoom');
-    book.style.transform='translateY(0) rotateX(0deg) rotateZ(0deg) scale('+scale+')';
+    book.style.transform=zoomedTransform();
     setTimeout(function(){
       document.body.classList.remove('intro-active');
       intro.classList.add('fade');
-      setTimeout(function(){intro.parentNode.removeChild(intro);},700);
+      setTimeout(function(){intro.style.visibility='hidden';busy=false;},700);
     },1250);
   }
-  intro.addEventListener('click',open);
-  intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  function closeBook(){
+    if(!opened||busy) return; busy=true; opened=false;
+    btn.classList.remove('show');
+    // start from the zoomed-in cover, then crossfade the flipbook out and the intro book in
+    book.style.transition='none';
+    book.classList.add('zoom');
+    book.style.transform=zoomedTransform();
+    void book.offsetWidth;
+    book.style.transition='';
+    intro.style.visibility='visible';
+    intro.classList.remove('fade');
+    document.body.classList.add('intro-active');
+    setTimeout(function(){
+      // flipbook is hidden now: put it back on the cover, then lower the book onto the table
+      try{ $('.magazine').turn('page',1); }catch(e){}
+      book.style.transform='';
+      book.classList.remove('zoom');
+      setTimeout(function(){
+        intro.classList.remove('opening');
+        busy=false;
+      },1500);
+    },800);
+  }
+  intro.addEventListener('click',openBook);
+  intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openBook();}});
+  btn.addEventListener('click',closeBook);
+  // show the button once the last spread is visible (polled: the flip library's events don't reach this script)
+  setInterval(function(){
+    var view=[];
+    try{ view=$('.magazine').turn('view')||[]; }catch(e){}
+    btn.classList.toggle('show',opened&&!busy&&$.inArray(LAST,view)>-1);
+  },300);
   intro.focus();
 })();
 </script>
