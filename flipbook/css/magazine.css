@@ -640,3 +640,15 @@ body{
 }
 .magazine .page.odd:not(.p1) > img{ left:3%; }   /* right-hand page: gutter on left */
 .magazine .page.even:not(.p1) > img{ left:2%; }  /* left-hand page: gutter on right */
+
+/* Table-top background: warm wood grain with soft lighting */
+body{
+	background-color:#a9744a;
+	background-image:
+		radial-gradient(ellipse at 50% 45%, rgba(255,235,200,0.28) 0%, rgba(255,235,200,0) 60%),
+		radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(40,20,5,0.35) 100%),
+		repeating-linear-gradient(90deg, rgba(60,30,10,0) 0px, rgba(60,30,10,0.10) 2px, rgba(60,30,10,0) 5px, rgba(255,220,170,0.06) 9px, rgba(60,30,10,0) 14px),
+		repeating-linear-gradient(90deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 120px, rgba(40,20,5,0.35) 121px, rgba(0,0,0,0) 123px, rgba(0,0,0,0) 240px),
+		repeating-linear-gradient(0deg, #b27c52 0px, #a56f45 7px, #b98558 13px, #9f6a42 21px);
+}
+.logo-backs{ display:none !important; }
