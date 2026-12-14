@@ -262,6 +262,7 @@ document.body.classList.add('intro-active');
     if(opened||busy) return; busy=true; opened=true;
     intro.classList.add('opening');
     var P=poses();
+    topEl.style.transition='none';   // the CSS hover transition must not fight the scripted animation
     // lift the top book straight up off the stack first, then swing it up to face the viewer
     play([{transform:P.rest,offset:0},{transform:P.lift,offset:.3},{transform:P.held,offset:1}],function(){topEl.style.transform=P.held;});
     setTimeout(function(){
@@ -274,6 +275,7 @@ document.body.classList.add('intro-active');
     if(!opened||busy) return; busy=true; opened=false;
     btn.classList.remove('show');
     var P=poses();
+    topEl.style.transition='none';
     topEl.style.transform=P.held;                      // start with the book held up in front of the camera
     intro.style.visibility='visible';
     intro.classList.remove('fade');
@@ -281,7 +283,9 @@ document.body.classList.add('intro-active');
     setTimeout(function(){
       try{ $('.magazine').turn('page',1); }catch(e){}  // flipbook is hidden now: back to the cover
       play([{transform:P.held,offset:0},{transform:P.lift,offset:.7},{transform:P.rest,offset:1}],function(){
-        topEl.style.transform='';                      // back to the CSS resting pose (hover lift works again)
+        topEl.style.transform='';                      // back to the CSS resting pose...
+        void topEl.offsetWidth;                        // ...applied instantly (no CSS transition = no second "setting down" animation)
+        topEl.style.transition='';                     // hover lift works again
         intro.classList.remove('opening');
         busy=false;
       });
