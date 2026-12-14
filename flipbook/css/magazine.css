@@ -641,12 +641,6 @@ body{
 .magazine .page.odd:not(.p1) > img{ left:3%; }   /* right-hand page: gutter on left */
 .magazine .page.even:not(.p1) > img{ left:2%; }  /* left-hand page: gutter on right */
 
-/* Table-top background: wooden tabletop photo */
-body{
-	background-color:#6b4423;
-	background-image:url('../pics/wood.jpg');
-	background-size:cover;
-	background-position:center;
-	background-repeat:no-repeat;
-}
+/* Study-room background: see #room in index.html */
+body{ background-color:#d9c5a4; }
 .logo-backs{ display:none !important; }
