@@ -114,8 +114,8 @@ body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
   --h:calc(var(--S) * 0.36);--u:calc(var(--h) / 42);--w:calc(var(--h) * 0.7068);}
 #intro .anchor{position:absolute;left:50%;top:50%;width:0;height:0;}
 #intro.fade{opacity:0;pointer-events:none;}
-#intro .stack{position:absolute;left:calc(44% - var(--w) / 2);top:calc(62% - var(--h) / 2);width:var(--w);height:var(--h);transform-style:preserve-3d;
-  transform:scale3d(.2444,.2444,.2444) rotateX(52deg) rotateZ(-20deg);   /* built 4x larger and shrunk, so it stays sharp when zoomed */
+#intro .stack{position:absolute;left:calc(41.5% - var(--w) / 2);top:calc(62.2% - var(--h) / 2);width:var(--w);height:var(--h);transform-style:preserve-3d;
+  transform:scale3d(.1944,.1944,.1944) rotateX(52deg) rotateZ(-20deg);   /* built 4x larger and shrunk, so it stays sharp when zoomed */
   }
 #intro .shadow{position:absolute;background:rgba(0,0,0,.6);filter:blur(calc(var(--u)*1.8));}
 #intro .bk{position:absolute;width:var(--bw);height:var(--bh);transform-style:preserve-3d;}
@@ -193,7 +193,7 @@ document.body.classList.add('intro-active');
     {name:'',w:1,h:1,t:3.2,r:0,dx:0,dy:0,top:true,edge:'#4f7461',ink:'#e8f5e8',spine:'Kiara and Bunny\u2019s Big Little World',
       cover:"url('data/1.jpg')"}
   ];
-  var K=4.0909, TILT_X=52, TILT_Z=-20, scene=intro.querySelector('.sc'), anchor=intro.querySelector('.anchor');
+  var K=5.1429, TILT_X=52, TILT_Z=-20, scene=intro.querySelector('.sc'), anchor=intro.querySelector('.anchor');
   function U(n){return 'calc(var(--u) * '+n+')';}   // 1 unit = 1/42 of the top book's height (scales with the room image)
   var z=0, prevT=0, zFront=0, topT=0;
   BOOKS.forEach(function(c,i){
