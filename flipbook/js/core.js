@@ -319,10 +319,7 @@ $(".controlzoom").hide();
 
 
     //Zoom event
-    if ($.isTouch)
-        $('.magazine-viewport').bind('zoom.doubleTap', zoomTo);
-    else
-        $('.magazine-viewport').bind('zoom.tap', zoomTo);
+    // Click-to-zoom disabled (no zoom feature wanted)
 
 
     //Using arrow keys to turn the page
