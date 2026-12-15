@@ -107,24 +107,25 @@ width: 100%;
 
 
 
-/* ---- Intro: a stack of hardcover books lying on the desk, seen from above at an angle ---- */
+/* ---- Intro: the book standing on the bookshelf, facing the viewer ---- */
 body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
 #canvas{transition:filter .7s ease;}  /* filter, not opacity: the flipbook script animates opacity itself */
-#intro{position:fixed;inset:0;z-index:5000;cursor:pointer;transition:opacity .6s ease;}
+#intro{position:fixed;inset:0;z-index:5000;pointer-events:none;transition:opacity .6s ease;}
 #intro .sc{position:absolute;left:50%;top:50%;width:var(--S);height:calc(var(--S) * 756 / 1344);transform:translate(-50%,-50%);
   perspective:1500px;perspective-origin:50% 40%;
   --h:calc(var(--S) * 0.36);--u:calc(var(--h) / 42);--w:calc(var(--h) * 0.7068);}
 #intro .anchor{position:absolute;left:50%;top:50%;width:0;height:0;}
 #intro.fade{opacity:0;pointer-events:none;}
-#intro .stack{position:absolute;left:calc(43% - var(--w) / 2);top:calc(59.6% - var(--h) / 2);width:var(--w);height:var(--h);transform-style:preserve-3d;
-  transform:scale3d(.1389,.1389,.1389) rotateX(52deg) rotateZ(-20deg);   /* built 4x larger and shrunk, so it stays sharp when zoomed */
+#intro .stack{position:absolute;left:calc(37% - var(--w) / 2);top:calc(28.2% - var(--h) / 2);width:var(--w);height:var(--h);transform-style:preserve-3d;
+  transform:scale3d(.1273,.1273,.1273) rotateX(8deg);   /* standing upright on the shelf, facing the viewer; built ~8x larger and shrunk, so it stays sharp when zoomed */
   }
 #intro .shadow{position:absolute;background:rgba(0,0,0,.5);filter:blur(calc(var(--u)*1.1));}
 #intro .bk{position:absolute;width:var(--bw);height:var(--bh);transform-style:preserve-3d;}
-#intro .bk.top{--lift:0px;transform:translateZ(calc(var(--z) + var(--lift))) rotateZ(var(--r)) rotateX(0deg) translateX(0px) translateY(0px) translateZ(0px) scale(1);transition:transform .4s ease;}
+#intro .bk.top{pointer-events:auto;cursor:pointer;--lift:0px;transform:translateZ(calc(var(--z) + var(--lift))) rotateZ(var(--r)) rotateX(0deg) translateX(0px) translateY(0px) translateZ(0px) scale(1);transition:transform .4s ease;}
 #intro:not(.opening):hover .bk.top{--lift:calc(var(--u)*1.4);}
 #intro .bk:not(.top){transform:translateZ(var(--z)) rotateZ(var(--r));}
-#intro .face{position:absolute;backface-visibility:hidden;}
+#intro .face{position:absolute;backface-visibility:hidden;transition:filter .8s ease;}
+#intro:not(.opening) .face{filter:brightness(.72) saturate(.92);}   /* dimmed on the shelf to match the other books; full brightness once opened (filter on the faces, not the 3D book, or it would flatten) */
 #intro .front{inset:0;transform:translateZ(calc(var(--bt) / 2));border-radius:0 4px 4px 0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
   background:var(--cover);background-size:cover;background-position:center;overflow:hidden;}
 #intro .front::after{content:'';position:absolute;inset:0;border-radius:inherit;
@@ -174,9 +175,9 @@ body.intro-active #canvas{filter:opacity(0);pointer-events:none;}
 
 <div id="intro" role="button" tabindex="0" aria-label="Open the book">
   <div class="sc"><div class="stack"><div class="anchor"></div></div></div>
-  <div class="hint">Click the book to open</div>
+  <div class="hint">Click Kiara&rsquo;s book on the shelf to open</div>
 </div>
-<button id="closeBook" type="button">Close the book</button>
+<button id="closeBook" type="button">Keep the book back on the shelf</button>
 <script>
 document.body.classList.add('intro-active');
 (function(){
@@ -185,18 +186,10 @@ document.body.classList.add('intro-active');
 
   // ---- build the stack (bottom -> top). Sizes are multiples of the top book's width/height. ----
   var BOOKS=[
-    {name:'Paddington Bear',w:1.30,h:1.16,t:3.3,r:13,dx:2.0,dy:-3.2, edge:'#b3342b',ink:'#ffd45a',
-      cover:'linear-gradient(160deg,#c9443a,#9d2a22)',emb:'radial-gradient(circle at 50% 38%,#2a4a7f 0 38%,#e9c46a 39% 52%,#2a4a7f 53%)'},
-    {name:'Bluey',w:1.20,h:1.10,t:2.7,r:-10,dx:-2.2,dy:-3.4, edge:'#3f8fc4',ink:'#fff',
-      cover:'linear-gradient(160deg,#7cc3ea,#4f9fd0)',emb:'radial-gradient(circle,#f2a65a 0 55%,#fff1d6 56%)'},
-    {name:'PAW Patrol',w:1.24,h:1.12,t:3.0,r:9, dx:2.4,dy:-2.8, edge:'#26579a',ink:'#ffd34d',
-      cover:'linear-gradient(160deg,#3b7bd0,#25518f)',emb:'radial-gradient(circle,#e8412f 0 52%,#ffd34d 53%)'},
-    {name:'Peppa Pig',w:1.12,h:1.06,t:2.6,r:-7,dx:-1.6,dy:-2.2, edge:'#e57a9c',ink:'#fff',
-      cover:'linear-gradient(160deg,#f7b2c8,#ec84a8)',emb:'radial-gradient(circle,#f7c3d3 0 55%,#e0678f 56%)'},
     {name:'',w:1,h:1,t:3.2,r:0,dx:0,dy:0,top:true,edge:'#4f7461',ink:'#e8f5e8',spine:'Kiara and Bunny\u2019s Big Little World',
       cover:"url('data/1.jpg')"}
   ];
-  var K=7.2, TILT_X=52, TILT_Z=-20, scene=intro.querySelector('.sc'), anchor=intro.querySelector('.anchor');
+  var K=1/.1273, TILT_X=8, TILT_Z=0, scene=intro.querySelector('.sc'), anchor=intro.querySelector('.anchor');
   function U(n){return 'calc(var(--u) * '+n+')';}   // 1 unit = 1/42 of the top book's height (scales with the room image)
   var z=0, prevT=0, zFront=0, topT=0;
   BOOKS.forEach(function(c,i){
@@ -212,7 +205,7 @@ document.body.classList.add('intro-active');
       +'<div class="face right"></div><div class="face top"></div><div class="face bottom"></div>'+front;
     book.appendChild(e);
     if(c.top){ zFront=z+c.t/2; topT=c.t; }
-    if(i===0){
+    if(i===0&&!c.top){
       var sh=document.createElement('div'); sh.className='shadow';
       sh.style.cssText='left:calc((var(--w) - var(--bw))/2 + '+U(c.dx)+' + '+U(1.1)+');top:calc((var(--h) - var(--bh))/2 + '+U(c.dy)+' + '+U(1.1)+');'
         +'width:calc(var(--w)*'+c.w+');height:calc(var(--h)*'+c.h+');transform:translateZ('+U(-c.t/2)+') rotateZ('+c.r+'deg);';
